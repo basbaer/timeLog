@@ -10,8 +10,6 @@ use Illuminate\Support\Collection;
 use App\Services\WorkerLogService;
 use App\Http\Requests\StoreForstwirtLogRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Contracts\View\View;
 
 class ForstwirtLogController extends BaseLogController
 {
@@ -54,19 +52,10 @@ class ForstwirtLogController extends BaseLogController
         return parent::editLog($worker_id, $log_id);
     }
 
-    public function adminEdit(int $worker_id, int $log_id): View
-    {
-        return parent::adminEditLog($worker_id, $log_id);
-    }
-
     public function update(StoreForstwirtLogRequest $request): JsonResponse
     {
         return parent::storeLog($request);
     }
 
-    public function adminUpdate(StoreForstwirtLogRequest $request): RedirectResponse
-    {
-        return parent::updateAdminLog($request);
-    }
     
 }

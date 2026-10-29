@@ -1,5 +1,5 @@
 {{-- resources/views/log-forms/forstwirt-form.blade.php --}}
-@props(['projects', 'prefill' => [], 'worker_id', 'editingLogId' => null, 'adminEdit' => false])
+@props(['projects', 'prefill' => [], 'worker_id', 'editingLogId' => null])
 
 @php
     $workTypes = [
@@ -16,28 +16,19 @@
 
 <form id="forstwirt-log-form" class="container border rounded-2 position-relative mt-3" method="POST"
     action="{{ $editingLogId
-        ? route($adminEdit ? 'log.forstwirt.update.admin' : 'log.forstwirt.update', ['worker_id' => $worker_id, 'log_id' => $editingLogId])
+        ? route('log.forstwirt.update', ['worker_id' => $worker_id, 'log_id' => $editingLogId])
         : route('log.forstwirt.store') }}"
     data-log-type="forstwirt" data-method="{{ $editingLogId ? 'PUT' : 'POST' }}">
     @csrf
-    @if ($adminEdit && $editingLogId)
-        @method('PUT')
-    @endif
     @if ($editingLogId)
         <input type="hidden" name="id" value="{{ $editingLogId }}">
     @endif
     <input type="hidden" name="worker_id" value="{{ $worker_id }}">
-    @if ($adminEdit)
-        <input type="hidden" name="date" value="{{ data_get($prefill, 'date') }}">
-    @endif
 
     <div class="d-flex flex-row justify-content-between mb-1 mt-2">
         <label for="project_id" class="h3 form-label">{{ __('form.project') }}</label>
-        @if (!$adminEdit)
-            <span class="text-muted">{{ __('form.date') }}: {{ data_get($prefill, 'date') }}</span>
         <button type="button" class="btn-close" aria-label="{{ __('form.cancel') }}"
             onclick="cancelLogForm(this)"></button>
-        @endif
     </div>
 
     @include('log-forms.partials.project-dropdown', [
