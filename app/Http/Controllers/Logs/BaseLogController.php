@@ -14,6 +14,7 @@ use App\Services\WorkerLogService;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Contracts\View\View;
 
 abstract class BaseLogController extends Controller
 {
@@ -113,6 +114,36 @@ abstract class BaseLogController extends Controller
 
     public function editLog(int $worker_id, int $log_id): JsonResponse
     {
+        return response()->json(['html' => $this->renderEditForm($worker_id, $log_id)]);
+    }
+
+    public function adminEditLog(int $worker_id, int $log_id): View
+    {
+        $worker = User::findOrFail($worker_id);
+        $log = app($this->logService())->getLogById($worker->id, $log_id);
+        $editDate = Carbon::parse($log->date)->toDateString();
+        $projects = $this->projectService->getOpenProjects($worker->id, $editDate, $editDate);
+
+        if (! $projects->contains('id', $log->project_id)) {
+            $projects->push($this->projectService->getProjectById($log->project_id));
+        }
+
+        $projects = $projects->sortBy('title')->values();
+        $prefill = app($this->logService())->getPrefill($log);
+        $prefill['date'] = $editDate;
+        $worker->full_name = $worker->first_name . ' ' . $worker->last_name;
+
+        return view('log-forms.admin-edit', [
+            'worker' => $worker,
+            'projects' => $projects,
+            'prefill' => $prefill,
+            'editingLogId' => $log->id,
+            'logType' => $prefill['type'],
+        ]);
+    }
+
+    private function renderEditForm(int $worker_id, int $log_id): string
+    {
         $worker = User::findOrFail($worker_id);
         $log = app($this->logService())->getLogById($worker->id, $log_id);
         $editDate = Carbon::parse($log->date)->toDateString();
@@ -126,14 +157,22 @@ abstract class BaseLogController extends Controller
 
         $prefill = app($this->logService())->getPrefill($log);
 
-        $html = view('components.' . $prefill['type'] . '-form', [
+        return view('components.' . $prefill['type'] . '-form', [
             'projects' => $projects,
             'prefill' => $prefill,
             'worker_id' => $worker_id,
             'editingLogId' => $log->id,
         ])->render();
+    }
 
-        return response()->json(['html' => $html]);
+    public function updateAdminLog(
+        StoreForstwirtLogRequest|StoreRueckezugLogRequest|StoreHarvesterLogRequest $request
+    ): RedirectResponse {
+        $validated = $request->validated();
+        $this->workerLogService->saveLog($validated);
+
+        return redirect()->route('worker.show', ['worker_id' => $validated['worker_id']])
+            ->with('success', 'Log erfolgreich gespeichert.');
     }
 
     public function deleteLog(int $worker_id, int $log_id): RedirectResponse

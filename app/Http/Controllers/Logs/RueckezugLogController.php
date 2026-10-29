@@ -10,6 +10,8 @@ use App\Services\WorkerLogService;
 use Illuminate\Support\Collection;
 use App\Http\Requests\StoreRueckezugLogRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Contracts\View\View;
 
 class RueckezugLogController extends BaseLogController
 {
@@ -62,8 +64,18 @@ class RueckezugLogController extends BaseLogController
         return parent::editLog($worker_id, $log_id);
     }
 
+    public function adminEdit(int $worker_id, int $log_id): View
+    {
+        return parent::adminEditLog($worker_id, $log_id);
+    }
+
     public function update(StoreRueckezugLogRequest $request): JsonResponse
     {
         return parent::storeLog($request);
+    }
+
+    public function adminUpdate(StoreRueckezugLogRequest $request): RedirectResponse
+    {
+        return parent::updateAdminLog($request);
     }
 }

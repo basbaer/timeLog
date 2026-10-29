@@ -78,7 +78,7 @@
                     <div class="col-1">{{ $entry->fm_day }}</div>
                     @if ($isAdmin)
                         <div class="col-1 d-flex justify-content-center align-items-center gap-1">
-                            <a href="{{ route('log.harvester.edit', ['worker_id' => $worker_id, 'log_id' => $entry->id]) }}"
+                            <a href="{{ route('log.harvester.edit.admin', ['worker_id' => $worker_id, 'log_id' => $entry->id]) }}"
                                 class="btn btn-outline-primary btn-sm p-1" title="Bearbeiten" aria-label="Bearbeiten">
                                 <i class="bi bi-pencil-square"></i>
                             </a>

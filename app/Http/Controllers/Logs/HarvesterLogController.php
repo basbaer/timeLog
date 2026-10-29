@@ -9,6 +9,8 @@ use App\Services\WorkerLogService;
 use App\Services\ProjectService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 
 class HarvesterLogController extends BaseLogController
@@ -60,8 +62,18 @@ class HarvesterLogController extends BaseLogController
         return parent::editLog($worker_id, $log_id);
     }
 
+    public function adminEdit(int $worker_id, int $log_id): View
+    {
+        return parent::adminEditLog($worker_id, $log_id);
+    }
+
     public function update(StoreHarvesterLogRequest $request): JsonResponse
     {
         return parent::storeLog($request);
+    }
+
+    public function adminUpdate(StoreHarvesterLogRequest $request): RedirectResponse
+    {
+        return parent::updateAdminLog($request);
     }
 }

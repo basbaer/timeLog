@@ -97,6 +97,19 @@ Route::middleware(Admin::class)->prefix('admin')->group(function () {
     // ---- Workers --------------
     Route::get('/workers', [WorkersOverviewController::class, 'show'])->name('admin.workers.overview');
 
+    Route::get('/log-forstwirt/{worker_id}/edit/{log_id}', [ForstwirtLogController::class, 'adminEdit'])
+        ->name('log.forstwirt.edit.admin');
+    Route::put('/log-forstwirt/{worker_id}/edit/{log_id}', [ForstwirtLogController::class, 'adminUpdate'])
+        ->name('log.forstwirt.update.admin');
+    Route::get('/log-harvester/{worker_id}/edit/{log_id}', [HarvesterLogController::class, 'adminEdit'])
+        ->name('log.harvester.edit.admin');
+    Route::put('/log-harvester/{worker_id}/edit/{log_id}', [HarvesterLogController::class, 'adminUpdate'])
+        ->name('log.harvester.update.admin');
+    Route::get('/log-rueckezug/{worker_id}/edit/{log_id}', [RueckezugLogController::class, 'adminEdit'])
+        ->name('log.rueckezug.edit.admin');
+    Route::put('/log-rueckezug/{worker_id}/edit/{log_id}', [RueckezugLogController::class, 'adminUpdate'])
+        ->name('log.rueckezug.update.admin');
+
     // Create new worker
     // Show form to create new worker
     Route::get('/workers/add', [AddWorkerController::class, 'show'])->name('admin.workers.add');

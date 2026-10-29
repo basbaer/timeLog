@@ -1,20 +1,28 @@
-@props(['prefill' => [], 'projects', 'worker_id', 'editingLogId' => null])
+@props(['prefill' => [], 'projects', 'worker_id', 'editingLogId' => null, 'adminEdit' => false])
 
 <form id="harvester-log-form" class="container border rounded-2 mt-2" method="POST"
     action="{{ $editingLogId
-        ? route('log.harvester.update', ['worker_id' => $worker_id, 'log_id' => $editingLogId])
+        ? route($adminEdit ? 'log.harvester.update.admin' : 'log.harvester.update', ['worker_id' => $worker_id, 'log_id' => $editingLogId])
         : route('log.harvester.store') }}"
     data-log-type="harvester" data-method="{{ $editingLogId ? 'PUT' : 'POST' }}">
     @csrf
+    @if ($adminEdit && $editingLogId)
+        @method('PUT')
+    @endif
     @if ($editingLogId)
         <input type="hidden" name="id" value="{{ $editingLogId }}">
     @endif
     <input type="hidden" name="worker_id" value="{{ $worker_id }}">
+    @if ($adminEdit)
+        <input type="hidden" name="date" value="{{ data_get($prefill, 'date') }}">
+    @endif
     <!-- Projekt Dropdown -->
     <div class="d-flex flex-row justify-content-between mb-1 mt-2">
         <label for="project_id" class="h3 form-label">{{ __('form.project') }}</label>
+    @if (!$adminEdit)
         <button type="button" class="btn-close" aria-label="{{ __('form.cancel') }}"
             onclick="cancelLogForm(this)"></button>
+    @endif
     </div>
 
     @include('log-forms.partials.project-dropdown', [
